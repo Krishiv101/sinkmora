@@ -1,0 +1,23 @@
+# Local production-like stack: the game + PostgreSQL.
+# docker compose up --build   then open http://localhost:8787
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: sinkmora
+      POSTGRES_PASSWORD: sinkmora
+      POSTGRES_DB: sinkmora
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sinkmora"]
+      interval: 3s
+      retries: 20
+  game:
+    build: .
+    ports: ["8787:8787"]
+    environment:
+      DATABASE_URL: postgres://sinkmora:sinkmora@db:5432/sinkmora
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  dbdata:
